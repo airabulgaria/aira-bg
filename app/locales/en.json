@@ -722,5 +722,18 @@
     "fullName": "{firstName} {lastName}",
     "times": "× {quantity}",
     "quantityOf": "{quantity} × {item}"
+  },
+  "aira": {
+    "collections": "Collections",
+    "browse": "Explore →",
+    "categories": "Categories",
+    "customer": "Customer service",
+    "contacts": "Contact",
+    "search": "Search",
+    "placeholder": "Search for a product or brand",
+    "wishlist": "Wishlist",
+    "menu": "Menu",
+    "more": "Explore more",
+    "newPerfumes": "New perfumes"
   }
 }

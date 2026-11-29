@@ -56,7 +56,12 @@ const PRICE_TYPING_DELAY_MS = 500;
 
 /** The facets the listing offers, in the merchant's order. Property ranges cannot be applied through the API yet. */
 export function usableFilters(filters: Filter[]) {
-  return filters.filter((filter) => filter.type !== 'RANGE').sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  return filters
+    .filter(
+      (filter) =>
+        filter.type !== 'RANGE' && !filter.values.some((value) => filterInputToParam(value.input)?.key === 'available'),
+    )
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
 }
 
 /** How many filters are on: each facet's values. */

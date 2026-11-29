@@ -692,3 +692,312 @@ details[open]::details-content {
     line-height: var(--text-reading--line-height);
   }
 }
+
+/* Aira's editorial storefront */
+:root {
+  --aira-wine: #580e2b;
+  --aira-ink: #321b23;
+  --aira-line: #e5dadd;
+  --color-background: #fffdfb;
+  --color-accent: #650e31;
+}
+.aira-head,
+.aira-nav,
+.aira-campaigns {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 40px);
+}
+.aira-head {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(240px, 42%) 1fr;
+  gap: 22px;
+  min-height: 82px;
+  color: var(--aira-ink);
+}
+.aira-brand {
+  font:
+    bold clamp(38px, 4vw, 58px)/1 Georgia,
+    serif;
+  letter-spacing: -0.06em;
+  color: var(--aira-wine);
+  text-decoration: none;
+}
+.aira-search {
+  display: flex;
+  align-items: center;
+  border: 1px solid #a5949b;
+  border-radius: 32px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: #fff;
+}
+.aira-search input {
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  outline: none;
+  color: var(--aira-ink);
+}
+.aira-search:focus-within {
+  outline: 2px solid var(--aira-wine);
+}
+.aira-search button,
+.aira-account,
+.aira-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+}
+.aira-nav {
+  border-top: 1px solid var(--aira-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+}
+.aira-nav nav > ul {
+  gap: clamp(22px, 4vw, 64px);
+}
+.aira-menu-button {
+  display: none;
+}
+.aira-campaigns {
+  margin-block: 16px 0;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: repeat(2, minmax(130px, 1fr));
+  gap: 8px;
+}
+.aira-campaign {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: clamp(140px, 12vw, 180px);
+  overflow: hidden;
+  color: #fffaf0;
+  text-decoration: none;
+}
+.aira-campaign img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.35s;
+}
+.aira-campaign:after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(90deg, rgba(28, 12, 14, 0.72), transparent 80%);
+  z-index: -1;
+}
+.aira-campaign:is(:hover, :focus-visible) img {
+  transform: scale(1.025);
+}
+.aira-campaign:hover {
+  text-decoration: none;
+}
+.aira-campaign div {
+  padding: clamp(14px, 1.6vw, 28px);
+  max-width: 70%;
+}
+.aira-campaign h1,
+.aira-campaign h2,
+.aira-home section > div > h2,
+.aira-home section > h2,
+.aira-footer h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+.aira-campaign h2 {
+  font-size: clamp(24px, 2.2vw, 38px);
+}
+.aira-campaign p {
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.3;
+  margin-top: 8px;
+}
+.aira-campaign.khalis {
+  grid-row: span 2;
+}
+.khalis div {
+  max-width: 68%;
+  padding: clamp(20px, 3vw, 52px);
+}
+.khalis h1 {
+  font-size: clamp(44px, 4.7vw, 78px);
+}
+.khalis span {
+  display: inline-block;
+  margin-top: 20px;
+  background: #fff4e6;
+  color: var(--aira-wine);
+  padding: 10px 20px;
+  border-radius: 5px;
+  font-weight: 600;
+}
+.aira-home [data-nitrogen-product],
+.aira-home li > .group.relative {
+  border: 1px solid var(--aira-line);
+  border-radius: 8px;
+  padding: 8px;
+  background: white;
+  height: 100%;
+}
+.aira-home h3 {
+  font-family: Georgia, serif;
+}
+.aira-home section > div > h2,
+.aira-home section > h2 {
+  color: var(--aira-ink);
+  font-size: clamp(28px, 3vw, 46px);
+}
+.aira-footer {
+  background: #302329;
+  color: #fff8ef;
+  --color-muted: #ded1d2;
+  --color-foreground: #fff8ef;
+  --color-border: #605157;
+}
+.aira-footer h2 {
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+.aira-footer .aira-brand {
+  color: #fff5e9;
+}
+@media (max-width: 989px) {
+  .aira-head {
+    grid-template-columns: 1fr auto;
+    gap: 5px 12px;
+    padding-block: 9px;
+  }
+  .aira-search {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .aira-head > div {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .aira-menu-button {
+    display: flex;
+  }
+  .aira-nav {
+    justify-content: start;
+    min-height: 42px;
+  }
+  .aira-campaigns {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 6px;
+  }
+  .aira-campaign.khalis {
+    grid-column: 1/-1;
+    grid-row: auto;
+    min-height: clamp(210px, 40vw, 320px);
+  }
+  .aira-campaign {
+    min-height: clamp(114px, 18vw, 160px);
+  }
+}
+@media (max-width: 540px) {
+  .aira-account span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .aira-search input {
+    font-size: 16px;
+  }
+  .aira-campaign h2 {
+    font-size: 22px;
+  }
+  .aira-campaign div {
+    padding: 10px;
+    max-width: 85%;
+  }
+  .aira-campaign.khalis div {
+    padding: 18px;
+    max-width: 70%;
+  }
+  .aira-campaign h1 {
+    font-size: 41px;
+  }
+  .aira-campaign p {
+    font-size: 12px;
+  }
+  .aira-campaigns {
+    padding-inline: 10px;
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aira-campaign img {
+    transition: none;
+  }
+}
+.aira-more {
+  max-width: 90rem;
+  padding: 18px clamp(16px, 3vw, 40px);
+  margin: auto;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--aira-line);
+}
+.aira-more h2 {
+  margin-right: auto;
+}
+.aira-more a {
+  padding-block: 8px;
+  text-transform: lowercase;
+}
+.aira-more a::first-letter {
+  text-transform: uppercase;
+}
+.aira-foot-group summary {
+  font:
+    24px/1.3 Georgia,
+    serif;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+@media (max-width: 749px) {
+  .aira-footer > div:first-child {
+    gap: 12px;
+  }
+  .aira-foot-group {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .aira-more {
+    gap: 6px 20px;
+  }
+  .aira-more h2 {
+    width: 100%;
+  }
+}
+
+.aira-current-price {
+  color: var(--aira-wine);
+  font-weight: 750;
+  font-size: clamp(1.35rem, 1rem + 0.9vw, 1.85rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}

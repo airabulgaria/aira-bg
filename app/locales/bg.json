@@ -722,5 +722,18 @@
     "fullName": "{firstName} {lastName}",
     "times": "× {quantity}",
     "quantityOf": "{quantity} × {item}"
+  },
+  "aira": {
+    "collections": "Колекции",
+    "browse": "Разгледай →",
+    "categories": "Категории",
+    "customer": "За клиента",
+    "contacts": "Контакти",
+    "search": "Търси",
+    "placeholder": "Търси продукт или марка",
+    "wishlist": "Любими продукти",
+    "menu": "Меню",
+    "more": "Разгледай още",
+    "newPerfumes": "Нови парфюми"
   }
 }

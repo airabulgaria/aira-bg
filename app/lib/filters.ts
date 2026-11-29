@@ -87,9 +87,8 @@ function rawFilter(value: string): ProductFilter | null {
 
 /** The `ProductFilter`s for the products query, from the page's URL. */
 export function getFiltersFromParams(searchParams: URLSearchParams): ProductFilter[] {
-  const filters: ProductFilter[] = [];
+  const filters: ProductFilter[] = [{available: true}];
 
-  if (searchParams.get('available') === 'true') filters.push({available: true});
   if (searchParams.get('onSale') === 'true') filters.push({onSale: true});
   if (searchParams.get('isNew') === 'true') filters.push({isNew: true});
   if (searchParams.get('isFeatured') === 'true') filters.push({isFeatured: true});
@@ -245,9 +244,9 @@ function withoutPagination(searchParams: URLSearchParams) {
 
 /** The sort orders the listing offers, each named by its text in `listing.sort`. The first is the store's own order. */
 export const SORT_OPTIONS: Array<{value: string; label: SortLabel; sortKey?: ProductSortKeys; reverse?: boolean}> = [
-  {value: '', label: 'featured'},
+  {value: '', label: 'newest', sortKey: 'CREATED_AT', reverse: true},
+  {value: 'featured', label: 'featured'},
   {value: 'best-selling', label: 'bestSelling', sortKey: 'BEST_SELLING'},
-  {value: 'created-desc', label: 'newest', sortKey: 'CREATED_AT', reverse: true},
   {value: 'price-asc', label: 'priceAsc', sortKey: 'PRICE'},
   {value: 'price-desc', label: 'priceDesc', sortKey: 'PRICE', reverse: true},
   {value: 'title-asc', label: 'titleAsc', sortKey: 'TITLE'},
@@ -260,6 +259,7 @@ export type SortLabel =
 
 /** `sortKey` and `reverse` for the products query, from the `sort` URL parameter. */
 export function getSortFromParams(searchParams: URLSearchParams): {sortKey?: ProductSortKeys; reverse?: boolean} {
-  const option = SORT_OPTIONS.find(({value}) => value && value === searchParams.get('sort'));
+  const requested = searchParams.get('sort');
+  const option = SORT_OPTIONS.find(({value}) => value === requested) ?? SORT_OPTIONS[0];
   return option ? {sortKey: option.sortKey, reverse: option.reverse ?? false} : {};
 }

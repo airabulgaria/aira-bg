@@ -47,15 +47,14 @@ async function load({url, context}: Route.LoaderArgs) {
     cache: context.storefront.CacheShort(),
   });
 
-  return {related: product?.relatedProducts ?? null};
+  const page = product?.collections.nodes[0]?.products;
+  return {related: page ? {...page, nodes: page.nodes.filter((item) => item.handle !== handle)} : null};
 }
 
 const RELATED_PRODUCTS_QUERY = `#graphql
   query RelatedProducts($handle: String!, $first: Int!, $after: String, $buyer: BuyerInput) @inContext(buyer: $buyer) {
     product(handle: $handle) {
-      relatedProducts(first: $first, after: $after, linked: false) {
-        ...RelatedProductsPage
-      }
+      collections(first: 1) { nodes { products(first: $first, after: $after, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) { ...RelatedProductsPage } } }
     }
   }
   ${RELATED_PRODUCTS_FRAGMENT}

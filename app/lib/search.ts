@@ -16,7 +16,10 @@ export type RegularSearchReturn = ResultWithItems<'regular', Omit<RegularSearchQ
 };
 export type PredictiveSearchReturn = ResultWithItems<
   'predictive',
-  NonNullable<PredictiveSearchQuery['predictiveSearch']>
+  NonNullable<PredictiveSearchQuery['predictiveSearch']> & {
+    products: Array<Extract<PredictiveSearchQuery['matches']['nodes'][number], {priceRange: unknown}>>;
+    productsFound: number | null;
+  }
 > & {
   /** The merchant's rating settings, for the products as the search page's cards (`rememberedSearch`). */
   reviewDisplay?: ProductReviewDisplayFragment | null;

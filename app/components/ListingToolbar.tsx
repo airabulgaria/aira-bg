@@ -74,7 +74,8 @@ export function SortSelect({defaultSort = 'featured'}: {defaultSort?: SortLabel}
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const refinement = useRefinementNavigation();
-  const sort = searchParams.get('sort') ?? '';
+  const requested = searchParams.get('sort');
+  const sort = SORT_OPTIONS.find((option) => option.value === requested)?.value ?? '';
 
   // A GET form: without JavaScript the order applies by its button, keeping the filters (T-600).
   return (
@@ -97,7 +98,7 @@ export function SortSelect({defaultSort = 'featured'}: {defaultSort?: SortLabel}
         }
         options={SORT_OPTIONS.map((option) => ({
           value: option.value,
-          label: t(`listing.sort.${option.value ? option.label : defaultSort}`),
+          label: t(`listing.sort.${option.value === 'featured' ? defaultSort : option.label}`),
         }))}
         onChange={(event) =>
           void navigate(`?${setParam(searchParams, 'sort', event.target.value || null)}`, {

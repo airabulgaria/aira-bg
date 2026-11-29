@@ -2,7 +2,6 @@ import {Suspense, useRef, useState} from 'react';
 import {Await} from 'react-router';
 import {type SubscribeFormData, useTranslation} from '@cloudcart/nitrogen';
 import type {CartApiQueryFragment, FooterQuery, HeaderQuery} from 'storefrontapi.generated';
-import {AnnouncementBar} from '~/components/AnnouncementBar';
 import {Aside, useAside} from '~/components/Aside';
 import {CartMain} from '~/components/CartMain';
 import {Footer} from '~/components/Footer';
@@ -40,7 +39,6 @@ export function PageLayout({
       <CartAside cart={cart} isLoggedIn={isLoggedIn} />
       <SearchModal />
       <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
-      {header && <AnnouncementBar shopName={header.shop.name} />}
       {header && <Header header={header} cart={cart} isLoggedIn={isLoggedIn} publicStoreDomain={publicStoreDomain} />}
       <main id="main" tabIndex={-1} className="min-h-main outline-none">
         <PageTransition>{children}</PageTransition>

@@ -1,7 +1,7 @@
 import {createTranslator, getSeoMeta, type SeoConfig, type Translate} from '@cloudcart/nitrogen';
 import type {MetaDescriptor} from 'react-router';
 import {breadcrumbJsonLd, type Crumb} from '~/components/Breadcrumbs';
-import {getFiltersFromParams, getSortFromParams} from '~/lib/filters';
+import {hasFilterParams} from '~/lib/filters';
 import type {RootLoader} from '~/root';
 
 type RootData = Awaited<ReturnType<RootLoader>>;
@@ -62,7 +62,7 @@ const PAGE_OF_RESULTS = ['cursor', 'direction'];
  */
 export function listingUrl(matches: MetaMatches, path: string, search: string) {
   const params = new URLSearchParams(search);
-  const narrowed = getFiltersFromParams(params).length > 0 || getSortFromParams(params).sortKey !== undefined;
+  const narrowed = hasFilterParams(params) || Boolean(params.get('sort') && params.get('sort') !== 'created-desc');
   const page = new URLSearchParams();
   for (const key of narrowed ? [] : PAGE_OF_RESULTS) {
     const value = params.get(key);

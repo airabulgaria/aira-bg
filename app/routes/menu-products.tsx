@@ -61,7 +61,7 @@ const MENU_COLLECTION_PRODUCTS_QUERY = `#graphql
       ...ProductReviewDisplay
     }
     collection(id: $id) {
-      products(first: $first) {
+      products(first: $first, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) {
         nodes {
           ...ProductItem
         }
@@ -77,7 +77,7 @@ const MENU_FEATURED_PRODUCTS_QUERY = `#graphql
     productReviewSettings {
       ...ProductReviewDisplay
     }
-    products(first: $first, filters: [{isFeatured: true}]) {
+    products(first: $first, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) {
       nodes {
         ...ProductItem
       }

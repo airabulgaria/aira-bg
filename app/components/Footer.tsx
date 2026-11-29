@@ -1,15 +1,16 @@
-import {Suspense} from 'react';
+import {Suspense, useEffect, useRef, type ReactNode} from 'react';
 import {Await} from 'react-router';
 import {getPrivacyBanner, type SubscribeFormData, useTranslation} from '@cloudcart/nitrogen';
 import {SubscribeForm, type SubscribeFormPart, KeptNavLink} from '@cloudcart/nitrogen-react';
 import type {FooterQuery, HeaderQuery} from 'storefrontapi.generated';
-import {StoreContact} from '~/components/StoreContact';
+import {departments} from './Campaigns';
+
 import {TextPlaceholder} from '~/components/ui/TextPlaceholder';
 import {buttonClass} from '~/components/ui/Button';
 import {controlClass} from '~/components/ui/Field';
 import {FOOTER_SUBSCRIBE_FORM_ID, SOCIAL_LINKS} from '~/lib/footer';
 import {subscribeFormLabels} from '~/lib/subscribe-forms';
-import {pagePath, storefrontLink} from '~/lib/urls';
+import {pagePath, storefrontLink, telHref} from '~/lib/urls';
 
 interface FooterProps {
   footer: Promise<FooterQuery | null>;
@@ -43,8 +44,18 @@ export function Footer({
   const {shop} = header;
 
   return (
-    <footer className="mt-16 border-t border-border">
-      <div className="mx-auto grid max-w-page gap-10 px-gutter py-12 md:grid-cols-2 md:px-gutter-md lg:grid-cols-[2fr_1fr_1fr]">
+    <footer className="aira-footer mt-16 border-t border-border">
+      <div className="mx-auto grid max-w-page gap-10 px-gutter py-12 md:grid-cols-2 md:px-gutter-md lg:grid-cols-4">
+        <KeptNavLink to="/" className="aira-brand">
+          {shop.name}
+        </KeptNavLink>
+        <FooterGroup title={t('aira.categories')}>
+          {departments.map(([title, handle]) => (
+            <KeptNavLink className="block" key={handle} to={'/category/' + handle}>
+              {title}
+            </KeptNavLink>
+          ))}
+        </FooterGroup>
         <SubscribeForm
           forms={subscribeForms}
           id={subscribeFormId}
@@ -66,13 +77,26 @@ export function Footer({
             {(footer) => (
               <>
                 {footer?.menu && (
-                  <FooterMenu
-                    menu={footer.menu}
-                    primaryDomainUrl={shop.primaryDomain.url}
-                    publicStoreDomain={publicStoreDomain}
-                  />
+                  <FooterGroup title={t('aira.customer')}>
+                    <FooterMenu
+                      menu={footer.menu}
+                      primaryDomainUrl={shop.primaryDomain.url}
+                      publicStoreDomain={publicStoreDomain}
+                    />
+                  </FooterGroup>
                 )}
-                {footer?.shop && <StoreContact name={shop.name} contact={footer.shop.contact} />}
+                {footer?.shop && (
+                  <FooterGroup title={t('aira.contacts')}>
+                    <address className="flex flex-col gap-1 not-italic">
+                      {footer.shop.contact.phone && (
+                        <a href={telHref(footer.shop.contact.phone)}>{footer.shop.contact.phone}</a>
+                      )}
+                      {footer.shop.contact.email && (
+                        <a href={'mailto:' + footer.shop.contact.email}>{footer.shop.contact.email}</a>
+                      )}
+                    </address>
+                  </FooterGroup>
+                )}
               </>
             )}
           </Await>
@@ -223,5 +247,24 @@ function SocialLinks({links}: {links: typeof SOCIAL_LINKS}) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function FooterGroup({title, children}: {title: string; children: ReactNode}) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const large = window.matchMedia('(min-width: 750px)');
+    const sync = () => {
+      if (ref.current) ref.current.open = large.matches;
+    };
+    sync();
+    large.addEventListener('change', sync);
+    return () => large.removeEventListener('change', sync);
+  }, []);
+  return (
+    <details className="aira-foot-group" ref={ref} open>
+      <summary>{title}</summary>
+      {children}
+    </details>
   );
 }

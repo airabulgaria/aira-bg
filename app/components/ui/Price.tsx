@@ -11,7 +11,7 @@ export function Price(
   return (
     <ProductPrice
       classNames={{
-        sale: 'text-foreground',
+        price: 'aira-current-price',
         compareAt: 'text-price-before font-normal text-muted',
         unitPrice: 'block text-small font-normal text-muted',
       }}

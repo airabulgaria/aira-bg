@@ -16,12 +16,12 @@ export function shouldRevalidate() {
  * route: the search loads it with `useFetcher().load()` when it opens.
  */
 export function loader(args: Route.LoaderArgs) {
-  return inBackground(load(args), {recent: [], bestSellers: []});
+  return inBackground(load(args), {recent: [], newest: []});
 }
 
 /** In the browser as well: a request that fails there answers the same empty answer (B-460). */
 export function clientLoader({serverLoader}: Route.ClientLoaderArgs) {
-  return inBackground(serverLoader(), {recent: [], bestSellers: []});
+  return inBackground(serverLoader(), {recent: [], newest: []});
 }
 
 /** The answer itself; `loader` answers its failure as the empty one. */
@@ -34,7 +34,7 @@ async function load({url, context}: Route.LoaderArgs) {
     cache: storefront.CacheShort(),
   });
 
-  return {recent: recentlyViewedProducts ?? [], bestSellers: products.nodes};
+  return {recent: recentlyViewedProducts ?? [], newest: products.nodes};
 }
 
 const SEARCH_START_QUERY = `#graphql
@@ -42,7 +42,7 @@ const SEARCH_START_QUERY = `#graphql
     recentlyViewedProducts(productIds: $ids, first: $first) @include(if: $withRecent) {
       ...SearchProduct
     }
-    products(first: $first, sortKey: BEST_SELLING) {
+    products(first: $first, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) {
       nodes {
         ...SearchProduct
       }

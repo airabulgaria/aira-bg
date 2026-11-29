@@ -12,4 +12,7 @@ export const FOOTER_SUBSCRIBE_FORM_ID = '';
  * The store's social media, in the order the footer lists them. On the platform they belong to the theme, so the
  * storefront keeps its own, e.g. `{name: 'Instagram', url: 'https://www.instagram.com/<your-account>'}`.
  */
-export const SOCIAL_LINKS: Array<{name: string; url: string}> = [];
+export const SOCIAL_LINKS: Array<{name: string; url: string}> = [
+  {name: 'Facebook', url: 'https://www.facebook.com/airabulgaria'},
+  {name: 'TikTok', url: 'https://www.tiktok.com/@airabulgaria'},
+];

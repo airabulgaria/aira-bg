@@ -281,15 +281,11 @@ const PREDICTIVE_SEARCH_QUERY = `#graphql
     productReviewSettings {
       ...ProductReviewDisplay
     }
+    matches: search(query: $term, types: [PRODUCT], first: $limit, productFilters: [{available: true}], sortKey: CREATED_AT, reverse: true) { totalCount nodes { ... on Product { ...SearchProduct ...ProductItem } } }
     predictiveSearch(query: $term, limit: $limit, limitScope: EACH) {
       # Aura Search or the standard search: only Aura's is reported (T-645).
       engine
-      products {
-        ...SearchProduct
-        # The search page's own cards: "View all" opens the page on these products at once (T-574).
-        ...ProductItem
-      }
-      productsFound
+
       collections {
         id
         title
@@ -333,15 +329,17 @@ async function predictiveSearch({
   // (B-202).
   const answer = await storefront
     .query(PREDICTIVE_SEARCH_QUERY, {variables: {limit, term, buyer: await customerAccount.getBuyer()}})
-    .catch((error: Error) => ({predictiveSearch: null, errors: [error]}));
-  const {predictiveSearch: items, errors} = answer;
+    .catch((error: Error) => ({predictiveSearch: null, matches: null, errors: [error]}));
+  const {predictiveSearch: suggestions, matches, errors} = answer;
   const reviewDisplay = 'productReviewSettings' in answer ? answer.productReviewSettings : null;
-  if (errors || !items) {
+  if (errors || !suggestions || !matches) {
     console.error(errors?.map(({message}) => message).join(', ') ?? 'predictiveSearch: no result');
     return {type, term, error: true, result: getEmptyPredictiveSearchResult()};
   }
 
-  const {products, collections, vendors, pages, articles} = items;
+  const products = matches.nodes.filter((product) => 'handle' in product && 'priceRange' in product);
+  const items = {...suggestions, products, productsFound: matches.totalCount};
+  const {collections, vendors, pages, articles} = items;
   const total = [products, collections, vendors, pages, articles].reduce((count, list) => count + list.length, 0);
 
   return {type, term, reviewDisplay, result: {items, total}};

@@ -126,12 +126,19 @@ export async function loader({context}: Route.LoaderArgs) {
   const recommendations = productId
     ? storefront
         .query(CART_RECOMMENDATIONS_QUERY, {
-          variables: {productId, first: RECOMMENDED, buyer: await customerAccount.getBuyer()},
+          variables: {
+            productId,
+            first: Math.min(100, RECOMMENDED + (current?.lines.nodes.length ?? 0)),
+            buyer: await customerAccount.getBuyer(),
+          },
           // Product cards: catalogue data (B-408).
           cache: storefront.CacheShort(),
         })
         .then(({product, productReviewSettings}) => ({
-          products: product?.relatedProducts.nodes ?? [],
+          products:
+            product?.collections.nodes[0]?.products.nodes
+              .filter((item) => !current?.lines.nodes.some((line) => line.merchandise.product.id === item.id))
+              .slice(0, RECOMMENDED) ?? [],
           // The merchant's rating settings, for the cards (`ReviewDisplayProvider`).
           reviewDisplay: productReviewSettings,
         }))
@@ -171,11 +178,7 @@ const CART_RECOMMENDATIONS_QUERY = `#graphql
     }
     # As the product page's "You may also like": the product's category, without its linked products (B-421).
     product(id: $productId) {
-      relatedProducts(first: $first, linked: false) {
-        nodes {
-          ...ProductItem
-        }
-      }
+      collections(first: 1) { nodes { products(first: $first, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) { nodes { ...ProductItem } } } }
     }
   }
   ${PRODUCT_ITEM_FRAGMENT}

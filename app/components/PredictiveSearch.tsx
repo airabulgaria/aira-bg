@@ -141,7 +141,7 @@ export function PredictiveSearch({
             answer={fetcher.data}
             loading={fetcher.state === 'loading'}
             onNavigate={onNavigate}
-            bestSellers={start.data?.bestSellers}
+            newest={start.data?.newest}
           />
         ) : (
           <SearchStart start={start} onNavigate={onNavigate} />
@@ -183,7 +183,7 @@ function SearchStart({start, onNavigate}: {start: ReturnType<typeof useSearchSta
     return (
       <div aria-busy="true" className="flex flex-col gap-6">
         {ids.length > 0 && <RowPlaceholder title={t('product.recentlyViewed')} count={ids.length} />}
-        <RowPlaceholder title={t('search.bestSellers')} count={START_PRODUCTS} />
+        <RowPlaceholder title={t('home.newest')} count={START_PRODUCTS} />
       </div>
     );
   }
@@ -204,7 +204,7 @@ function SearchStart({start, onNavigate}: {start: ReturnType<typeof useSearchSta
           </button>
         }
       />
-      <ProductRow title={t('search.bestSellers')} products={data?.bestSellers ?? []} onNavigate={onNavigate} />
+      <ProductRow title={t('home.newest')} products={data?.newest ?? []} onNavigate={onNavigate} />
     </div>
   );
 }
@@ -218,14 +218,14 @@ export function PredictiveSearchResults({
   answer,
   loading,
   onNavigate,
-  bestSellers = [],
+  newest = [],
 }: {
   /** The last answer of the search route, if any. */
   answer: PredictiveSearchReturn | undefined;
   loading: boolean;
   onNavigate: () => void;
   /** The store's best sellers, offered when the search finds nothing. */
-  bestSellers?: SearchProductFragment[];
+  newest?: SearchProductFragment[];
 }) {
   const {t} = useTranslation();
   const result = answer ? answer.result : getEmptyPredictiveSearchResult();
@@ -266,9 +266,7 @@ export function PredictiveSearchResults({
       {/* Nothing found: a hint, and the best sellers the search opened with as the way on (B-403); after a failure, the
           best sellers alone. */}
       {nothing && <p className="-mt-4 text-small text-muted">{t('search.emptyHint')}</p>}
-      {(nothing || failed) && (
-        <ProductRow title={t('search.bestSellers')} products={bestSellers} onNavigate={onNavigate} />
-      )}
+      {(nothing || failed) && <ProductRow title={t('home.newest')} products={newest} onNavigate={onNavigate} />}
 
       {chips.length > 0 && (
         <ul aria-label={t('search.suggestions')} className="flex flex-wrap gap-2">

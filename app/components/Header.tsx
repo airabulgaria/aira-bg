@@ -3,21 +3,21 @@ import {Await, Link, useAsyncValue} from 'react-router';
 import {
   analyticsPageUrl,
   type CartViewPayload,
-  type Translate,
   useAnalytics,
   useOptimisticCart,
   useTranslation,
 } from '@cloudcart/nitrogen';
-import {Image, KeptNavLink} from '@cloudcart/nitrogen-react';
+import {KeptNavLink} from '@cloudcart/nitrogen-react';
 import type {CartApiQueryFragment, HeaderQuery} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {MegaMenu} from '~/components/MegaMenu';
 import {type ParentMenuItem} from '~/components/MenuLink';
 import {MobileMenu} from '~/components/MobileMenu';
 import {useHeaderHiding} from '~/lib/header-hiding';
-import {SEARCH_ENDPOINT} from '~/lib/search';
+import {departments} from './Campaigns';
+import {SEARCH_PARAM, SEARCH_ENDPOINT} from '~/lib/search';
 import {storefrontLink} from '~/lib/urls';
-import {AccountIcon, CartIcon, MenuIcon, SearchIcon} from '~/components/ui/icons';
+import {AccountIcon, CartIcon, MenuIcon, SearchIcon, HeartIcon} from '~/components/ui/icons';
 import {CountBadge} from '~/components/ui/Badge';
 import type {Streamed} from '~/lib/visitor';
 
@@ -37,8 +37,9 @@ type Viewport = 'desktop' | 'mobile';
  * listing's filters and sort.
  */
 export function Header({header, isLoggedIn, cart, publicStoreDomain}: HeaderProps) {
+  const {t} = useTranslation();
   const {shop, menu} = header;
-  const logo = shop.brand.logo?.image;
+
   const headerRef = useRef<HTMLElement>(null);
   useHeaderHiding(headerRef);
 
@@ -47,23 +48,31 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}: HeaderProp
       ref={headerRef}
       className="sticky top-0 z-40 border-b border-border bg-background transition-transform duration-300 ease-out max-lg:header-hidden:-translate-y-full"
     >
-      <div className="mx-auto flex h-16 max-w-page items-center gap-6 px-gutter md:px-gutter-md">
-        <HeaderMenuMobileToggle />
-        <KeptNavLink to="/" end className="shrink-0 text-h4 hover:no-underline">
-          {logo ? (
-            // 36 px high, as wide as its proportions make it, served by the image CDN at that height (B-199).
-            <Image data={logo} alt={shop.name} width="auto" height={36} loading="eager" className="h-9 w-auto" />
-          ) : (
-            shop.name
-          )}
+      <div className="aira-head">
+        <KeptNavLink className="aira-brand" to="/">
+          {shop.name}
         </KeptNavLink>
+        <form role="search" action={SEARCH_ENDPOINT} className="aira-search">
+          <button aria-label={t('aira.search')}>
+            <SearchIcon />
+          </button>
+          <input
+            type="search"
+            name={SEARCH_PARAM}
+            aria-label={t('aira.placeholder')}
+            placeholder={t('aira.placeholder')}
+          />
+        </form>
+        <HeaderActions isLoggedIn={isLoggedIn} cart={cart} />
+      </div>
+      <div className="aira-nav">
+        <HeaderMenuMobileToggle />
         <HeaderMenu
           menu={menu}
           viewport="desktop"
           primaryDomainUrl={shop.primaryDomain.url}
           publicStoreDomain={publicStoreDomain}
         />
-        <HeaderActions isLoggedIn={isLoggedIn} cart={cart} />
       </div>
     </header>
   );
@@ -81,9 +90,18 @@ export function HeaderMenu({
   viewport: Viewport;
   publicStoreDomain: HeaderProps['publicStoreDomain'];
 }) {
-  const {t} = useTranslation();
   const {close} = useAside();
-  const items: ParentMenuItem[] = menu?.items.length ? menu.items : fallbackMenu(t);
+  const items: ParentMenuItem[] = departments.map(
+    ([title, handle]) =>
+      menu?.items.find((item) => item.url?.replace(/\/$/, '').endsWith('/category/' + handle)) ?? {
+        id: handle,
+        title,
+        url: '/category/' + handle,
+        openInNewTab: false,
+        items: [],
+        resourceId: null,
+      },
+  );
   const toPath = (url: string) => storefrontLink(url, {primaryDomainUrl, publicStoreDomain});
 
   if (viewport === 'mobile') return <MobileMenu items={items} toPath={toPath} onNavigate={close} />;
@@ -97,16 +115,18 @@ function HeaderActions({isLoggedIn, cart}: Pick<HeaderProps, 'isLoggedIn' | 'car
 
   return (
     <div className="ml-auto flex items-center">
-      <SearchToggle />
-      <KeptNavLink to="/account" className={ICON_LINK}>
+      <KeptNavLink to="/account" className="aira-account">
         <AccountIcon />
-        <span className="sr-only">
+        <span>
           <Suspense fallback={t('header.signIn')}>
             <Await resolve={isLoggedIn} errorElement={t('header.signIn')}>
               {(isLoggedIn) => (isLoggedIn ? t('header.account') : t('header.signIn'))}
             </Await>
           </Suspense>
         </span>
+      </KeptNavLink>
+      <KeptNavLink to="/account/wishlist" aria-label={t('aira.wishlist')} className={ICON_LINK}>
+        <HeartIcon />
       </KeptNavLink>
       <CartToggle cart={cart} />
     </div>
@@ -121,31 +141,11 @@ function HeaderMenuMobileToggle() {
     <button
       type="button"
       aria-label={t('header.openMenu')}
-      className="-ml-3 grid size-11 place-items-center rounded-button lg:hidden"
+      className="aira-menu-button lg:hidden"
       onClick={() => open('mobile')}
     >
-      <MenuIcon />
+      <MenuIcon /> {t('aira.menu')}
     </button>
-  );
-}
-
-/** A link to the search page, which opens the search panel instead once the page has loaded. */
-function SearchToggle() {
-  const {t} = useTranslation();
-  const {open} = useAside();
-
-  return (
-    <Link
-      to={SEARCH_ENDPOINT}
-      aria-label={t('header.search')}
-      className={ICON_LINK}
-      onClick={(event) => {
-        event.preventDefault();
-        open('search');
-      }}
-    >
-      <SearchIcon />
-    </Link>
   );
 }
 
@@ -192,21 +192,4 @@ function CartBanner() {
   const originalCart = useAsyncValue() as CartApiQueryFragment | null;
   const cart = useOptimisticCart(originalCart);
   return <CartBadge count={cart?.totalQuantity ?? 0} />;
-}
-
-// Shown until the merchant fills in the main menu in the CloudCart admin.
-function fallbackMenu(t: Translate): ParentMenuItem[] {
-  const route = (id: string, title: string, url: string): ParentMenuItem => ({
-    id,
-    resourceId: null,
-    title,
-    url,
-    openInNewTab: false,
-    items: [],
-  });
-  return [
-    route('categories', t('menu.categories'), '/categories'),
-    route('vendors', t('menu.brands'), '/vendors'),
-    route('blog', t('menu.blog'), '/blog'),
-  ];
 }

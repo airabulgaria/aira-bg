@@ -1,16 +1,16 @@
 import {Suspense} from 'react';
-import {Await, useLoaderData, useRouteLoaderData} from 'react-router';
+import {Await, useLoaderData} from 'react-router';
 import {Analytics, generateOrganizationJsonLd, useTranslation} from '@cloudcart/nitrogen';
-import {keptPageLoader} from '@cloudcart/nitrogen-react';
+import {KeptLink, keptPageLoader} from '@cloudcart/nitrogen-react';
 import type {Route} from './+types/_index';
 import {metaTranslator, rootData, seoMeta, storeOrigin} from '~/lib/meta';
 import type {HomeProductsQuery} from 'storefrontapi.generated';
-import {COLLECTION_CARD_FRAGMENT, CollectionGrid} from '~/components/CollectionGrid';
-import {Hero} from '~/components/Hero';
+import {collectionPath} from '~/lib/urls';
+import {Campaigns} from '~/components/Campaigns';
 import {ProductGrid, ProductGridPlaceholder} from '~/components/ProductGrid';
 import {PRODUCT_ITEM_FRAGMENT} from '~/lib/fragments';
 import {HOME_PRODUCT_GRIDS} from '~/lib/home';
-import type {RootLoader} from '~/root';
+
 import {PRODUCT_REVIEW_DISPLAY_FRAGMENT, ReviewDisplayProvider} from '~/components/ReviewDisplay';
 import {skipCartAndWishlistRevalidation} from '~/lib/cart';
 import {SHARED_PAGE} from '~/lib/page-cache';
@@ -79,19 +79,19 @@ function loadDeferredData({context}: Route.LoaderArgs) {
 export default function Homepage() {
   const {t} = useTranslation();
   const data = useLoaderData<typeof loader>();
-  const root = useRouteLoaderData<RootLoader>('root');
-  const shop = root?.header.shop;
 
   return (
-    <div>
-      <Hero shopName={shop?.name ?? ''} />
-      <CollectionGrid
-        title={t('home.collections')}
-        collections={data.collections}
-        to="/categories"
-        className="mx-auto max-w-page px-gutter pt-14 md:px-gutter-md"
-      />
+    <div className="aira-home">
+      <Campaigns />
       <ProductGrids products={data.products} />
+      <section className="aira-more">
+        <h2>{t('aira.more')}</h2>
+        {data.collections.map((collection) => (
+          <KeptLink key={collection.id} to={collectionPath(collection)}>
+            {collection.title} ›
+          </KeptLink>
+        ))}
+      </section>
       <Analytics.HomeView />
     </div>
   );
@@ -105,6 +105,7 @@ function ProductGrids({products}: {products: Promise<HomeProductsQuery | null>})
       fallback={
         // The grids' places while they load (B-410).
         <div className="mx-auto flex max-w-page flex-col gap-16 px-gutter py-14 md:px-gutter-md">
+          <ProductGridPlaceholder title={t('aira.newPerfumes')} count={8} />
           {HOME_PRODUCT_GRIDS.map(({list, title, to}) => (
             <ProductGridPlaceholder key={list} title={t(title)} to={to} />
           ))}
@@ -116,6 +117,11 @@ function ProductGrids({products}: {products: Promise<HomeProductsQuery | null>})
           response ? (
             <ReviewDisplayProvider value={response.productReviewSettings}>
               <div className="mx-auto flex max-w-page flex-col gap-16 px-gutter py-14 md:px-gutter-md">
+                <ProductGrid
+                  title={t('aira.newPerfumes')}
+                  products={response.perfumes?.products.nodes ?? []}
+                  to="/category/parfyumi-1?sort=created-desc"
+                />
                 {HOME_PRODUCT_GRIDS.map(({list, title, to}) => (
                   <ProductGrid key={list} title={t(title)} products={response[list].nodes} to={to} />
                 ))}
@@ -151,11 +157,12 @@ const HOME_COLLECTIONS_QUERY = `#graphql
     }
     collections(first: 8, topLevel: true, withProducts: true, sortKey: MANUAL) {
       nodes {
-        ...CollectionCard
+        id
+        title
+        onlineStoreUrl
       }
     }
   }
-  ${COLLECTION_CARD_FRAGMENT}
 ` as const;
 
 const HOME_PRODUCTS_QUERY = `#graphql
@@ -163,15 +170,13 @@ const HOME_PRODUCTS_QUERY = `#graphql
     productReviewSettings {
       ...ProductReviewDisplay
     }
-    featured: products(first: 8, filters: [{isFeatured: true}]) {
+    newest: products(first: 8, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) {
       nodes {
         ...ProductItem
       }
     }
-    newest: products(first: 8, sortKey: CREATED_AT, reverse: true) {
-      nodes {
-        ...ProductItem
-      }
+    perfumes: collection(handle: "parfyumi-1", kind: CATEGORY) {
+      products(first: 8, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) { nodes { ...ProductItem } }
     }
   }
   ${PRODUCT_ITEM_FRAGMENT}

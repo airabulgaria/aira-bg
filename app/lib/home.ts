@@ -32,6 +32,5 @@ export type HomeProductList = {
  * "View all" leads. A new list is a new alias in that query.
  */
 export const HOME_PRODUCT_GRIDS: Array<{list: HomeProductList; title: TranslationKey; to: string}> = [
-  {list: 'featured', title: 'home.featured', to: '/products?isFeatured=true'},
-  {list: 'newest', title: 'home.newest', to: '/products?sort=created-desc'},
+  {list: 'newest', title: 'home.newest', to: '/products'},
 ];
