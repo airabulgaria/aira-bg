@@ -695,11 +695,10 @@ details[open]::details-content {
 
 /* Aira's editorial storefront */
 :root {
-  --aira-wine: #580e2b;
-  --aira-ink: #321b23;
+  --aira-brand-color: #302329;
   --aira-line: #e5dadd;
   --color-background: #fffdfb;
-  --color-accent: #650e31;
+  --color-accent: var(--aira-brand-color);
 }
 .aira-head,
 .aira-nav,
@@ -714,14 +713,14 @@ details[open]::details-content {
   grid-template-columns: 1fr minmax(240px, 42%) 1fr;
   gap: 22px;
   min-height: 82px;
-  color: var(--aira-ink);
+  color: var(--aira-brand-color);
 }
 .aira-brand {
   font:
     bold clamp(38px, 4vw, 58px)/1 Georgia,
     serif;
   letter-spacing: -0.06em;
-  color: var(--aira-wine);
+  color: var(--aira-brand-color);
   text-decoration: none;
 }
 .aira-head .aira-brand img {
@@ -745,10 +744,10 @@ details[open]::details-content {
   min-width: 0;
   width: 100%;
   outline: none;
-  color: var(--aira-ink);
+  color: var(--aira-brand-color);
 }
 .aira-search:focus-within {
-  outline: 2px solid var(--aira-wine);
+  outline: 2px solid var(--aira-brand-color);
 }
 .aira-search button,
 .aira-account,
@@ -863,11 +862,11 @@ details[open]::details-content {
 }
 .aira-home section > div > h2,
 .aira-home section > h2 {
-  color: var(--aira-ink);
+  color: var(--aira-brand-color);
   font-size: clamp(28px, 3vw, 46px);
 }
 .aira-footer {
-  background: #302329;
+  background: var(--aira-brand-color);
   color: #fff8ef;
   --color-muted: #ded1d2;
   --color-foreground: #fff8ef;
@@ -993,7 +992,7 @@ details[open]::details-content {
 }
 
 .aira-current-price {
-  color: var(--aira-wine);
+  color: var(--aira-brand-color);
   font-weight: 750;
   font-size: clamp(1.35rem, 1rem + 0.9vw, 1.85rem);
   line-height: 1.15;
