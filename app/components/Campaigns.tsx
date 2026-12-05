@@ -21,15 +21,11 @@ export function Campaigns() {
   return (
     <section className="aira-campaigns" aria-label={t('aira.collections')}>
       <KeptLink className="aira-campaign coffee" to="/product/for-x5-kafe-za-otslabvane-30br">
-        <h1 className="sr-only">{t('aira.coffee')}</h1>
-        <picture>
-          <source media="(max-width: 990px)" srcSet="https://cdncloudcart.com/48555/files/image/kafe.png" />
-          <img
-            src="https://cdncloudcart.com/48555/files/image/banner-coffee-for-x5-light.png"
-            alt=""
-            fetchPriority="high"
-          />
-        </picture>
+        <img src="/campaign/for-x5.png" alt="" width={600} height={600} fetchPriority="high" />
+        <div>
+          <h1>{t('aira.coffee')}</h1>
+          <p>{t('aira.coffeeDescription')}</p>
+        </div>
       </KeptLink>
       {campaigns.map(([image, title, description, category]) => {
         return (

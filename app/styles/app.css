@@ -829,13 +829,19 @@ details[open]::details-content {
 }
 .aira-campaign.coffee {
   grid-row: span 2;
+  background: linear-gradient(110deg, #43291f, #73503b 60%, #aa825b);
 }
 .aira-campaign.coffee img {
+  inset: 5% 2% auto auto;
+  width: 52%;
+  height: 90%;
   object-fit: contain;
-  background: white;
 }
-.aira-campaign.coffee:after {
-  display: none;
+.aira-campaign.coffee div {
+  max-width: 47%;
+}
+.aira-campaign.coffee h1 {
+  font-size: clamp(24px, 2.2vw, 38px);
 }
 .aira-home [data-nitrogen-product],
 .aira-home li > .group.relative {
