@@ -98,7 +98,7 @@ export async function clientLoader({serverLoader}: Route.ClientLoaderArgs) {
 }
 
 export function links() {
-  return [{rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg'}];
+  return [{rel: 'icon', type: 'image/png', href: '/aira-logo.png'}];
 }
 
 export async function loader(args: Route.LoaderArgs) {
