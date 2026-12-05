@@ -729,7 +729,6 @@ details[open]::details-content {
   height: auto;
   max-width: 100%;
   max-height: 64px;
-  filter: url('/aira-logo-color.svg#burgundy');
 }
 .aira-search {
   display: flex;
