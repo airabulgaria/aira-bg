@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="burgundy" color-interpolation-filters="sRGB">
+    <!-- The blue channel separates the orange artwork from the white lettering. Keep the original alpha. -->
+    <feColorMatrix type="matrix" values="0 0 1 0 0  0 0 1 0 0  0 0 1 0 0  0 0 0 1 0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.396078 0.396078 0.396078 0.396078 1"/>
+      <feFuncG type="table" tableValues="0.054902 0.054902 0.054902 0.054902 1"/>
+      <feFuncB type="table" tableValues="0.192157 0.192157 0.192157 0.192157 1"/>
+    </feComponentTransfer>
+  </filter>
+</svg>

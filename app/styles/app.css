@@ -698,7 +698,7 @@ details[open]::details-content {
   --aira-brand-color: #302329;
   --aira-line: #e5dadd;
   --color-background: #fffdfb;
-  --color-accent: var(--aira-brand-color);
+  --color-accent: #650e31;
 }
 .aira-head,
 .aira-nav,
@@ -729,6 +729,7 @@ details[open]::details-content {
   height: auto;
   max-width: 100%;
   max-height: 64px;
+  filter: url('/aira-logo-color.svg#burgundy');
 }
 .aira-search {
   display: flex;
@@ -992,7 +993,7 @@ details[open]::details-content {
 }
 
 .aira-current-price {
-  color: var(--aira-brand-color);
+  color: #580e2b;
   font-weight: 750;
   font-size: clamp(1.35rem, 1rem + 0.9vw, 1.85rem);
   line-height: 1.15;
