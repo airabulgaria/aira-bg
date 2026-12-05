@@ -10,7 +10,6 @@ export const departments = [
 ] as const;
 
 const campaigns = [
-  ['khalis', 'Арабски парфюми', 'Открий колекцията на Khalis', 'arabski-parfyumi'],
   ['women', 'Дамски аромати', 'Цветни композиции', 'damski'],
   ['men', 'Мъжки аромати', 'Дървесни ухания', 'majki'],
   ['face', 'Грижа за лицето', 'Ежедневни ритуали', 'lice'],
@@ -21,15 +20,24 @@ export function Campaigns() {
   const {t} = useTranslation();
   return (
     <section className="aira-campaigns" aria-label={t('aira.collections')}>
-      {campaigns.map(([image, title, description, category], index) => {
-        const Heading = index === 0 ? 'h1' : 'h2';
+      <KeptLink className="aira-campaign coffee" to="/product/for-x5-kafe-za-otslabvane-30br">
+        <h1 className="sr-only">{t('aira.coffee')}</h1>
+        <picture>
+          <source media="(max-width: 990px)" srcSet="https://cdncloudcart.com/48555/files/image/kafe.png" />
+          <img
+            src="https://cdncloudcart.com/48555/files/image/banner-coffee-for-x5-light.png"
+            alt=""
+            fetchPriority="high"
+          />
+        </picture>
+      </KeptLink>
+      {campaigns.map(([image, title, description, category]) => {
         return (
           <KeptLink key={image} to={'/category/' + category} className={'aira-campaign ' + image}>
-            <img src={'/campaign/' + image + '.jpg'} alt="" fetchPriority={index === 0 ? 'high' : 'auto'} />
+            <img src={'/campaign/' + image + '.jpg'} alt="" />
             <div>
-              <Heading>{title}</Heading>
+              <h2>{title}</h2>
               <p>{description}</p>
-              {index === 0 && <span>{t('aira.browse')}</span>}
             </div>
           </KeptLink>
         );

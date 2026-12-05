@@ -105,9 +105,8 @@ function ProductGrids({products}: {products: Promise<HomeProductsQuery | null>})
       fallback={
         // The grids' places while they load (B-410).
         <div className="mx-auto flex max-w-page flex-col gap-16 px-gutter py-14 md:px-gutter-md">
-          <ProductGridPlaceholder title={t('aira.newPerfumes')} count={8} />
           {HOME_PRODUCT_GRIDS.map(({list, title, to}) => (
-            <ProductGridPlaceholder key={list} title={t(title)} to={to} />
+            <ProductGridPlaceholder key={list} title={t(title)} to={to} count={20} />
           ))}
         </div>
       }
@@ -117,13 +116,8 @@ function ProductGrids({products}: {products: Promise<HomeProductsQuery | null>})
           response ? (
             <ReviewDisplayProvider value={response.productReviewSettings}>
               <div className="mx-auto flex max-w-page flex-col gap-16 px-gutter py-14 md:px-gutter-md">
-                <ProductGrid
-                  title={t('aira.newPerfumes')}
-                  products={response.perfumes?.products.nodes ?? []}
-                  to="/category/parfyumi-1?sort=created-desc"
-                />
                 {HOME_PRODUCT_GRIDS.map(({list, title, to}) => (
-                  <ProductGrid key={list} title={t(title)} products={response[list].nodes} to={to} />
+                  <ProductGrid key={list} title={t(title)} products={response[list].nodes} to={to} limit={20} />
                 ))}
               </div>
             </ReviewDisplayProvider>
@@ -170,13 +164,10 @@ const HOME_PRODUCTS_QUERY = `#graphql
     productReviewSettings {
       ...ProductReviewDisplay
     }
-    newest: products(first: 8, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) {
+    newest: products(first: 20, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) {
       nodes {
         ...ProductItem
       }
-    }
-    perfumes: collection(handle: "parfyumi-1", kind: CATEGORY) {
-      products(first: 8, filters: [{available: true}], sortKey: CREATED_AT, reverse: true) { nodes { ...ProductItem } }
     }
   }
   ${PRODUCT_ITEM_FRAGMENT}

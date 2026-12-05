@@ -19,11 +19,13 @@ const MAX_PRODUCTS = 8;
 export function ProductGrid({
   title,
   products,
+  limit = MAX_PRODUCTS,
   to,
   className = '',
 }: {
   title: string;
   products: ProductItemFragment[];
+  limit?: number;
   to?: string;
   className?: string;
 }) {
@@ -34,7 +36,7 @@ export function ProductGrid({
     <section aria-labelledby={titleId} className={className}>
       <SectionHeading id={titleId} title={title} to={to} />
       <ul className={`grid gap-x-4 gap-y-8 ${PRODUCT_GRID_CLASSES}`}>
-        {products.slice(0, MAX_PRODUCTS).map((product) => (
+        {products.slice(0, limit).map((product) => (
           <li key={product.id}>
             <ProductItem product={product} loading="lazy" />
           </li>
@@ -65,7 +67,7 @@ export function ProductGridPlaceholder({
     <section aria-labelledby={titleId} aria-busy="true" className={className}>
       <SectionHeading id={titleId} title={title} to={to} />
       <ul className={`grid gap-x-4 gap-y-8 ${PRODUCT_GRID_CLASSES}`}>
-        {Array.from({length: Math.min(count, MAX_PRODUCTS)}, (_, index) => (
+        {Array.from({length: count}, (_, index) => (
           <li key={index} aria-hidden="true">
             <ProductItemPlaceholder />
           </li>
