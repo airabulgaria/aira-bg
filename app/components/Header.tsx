@@ -7,7 +7,7 @@ import {
   useOptimisticCart,
   useTranslation,
 } from '@cloudcart/nitrogen';
-import {KeptNavLink} from '@cloudcart/nitrogen-react';
+import {Image, KeptNavLink} from '@cloudcart/nitrogen-react';
 import type {CartApiQueryFragment, HeaderQuery} from 'storefrontapi.generated';
 import {useAside} from '~/components/Aside';
 import {MegaMenu} from '~/components/MegaMenu';
@@ -39,6 +39,7 @@ type Viewport = 'desktop' | 'mobile';
 export function Header({header, isLoggedIn, cart, publicStoreDomain}: HeaderProps) {
   const {t} = useTranslation();
   const {shop, menu} = header;
+  const logo = shop.brand.logo?.image;
 
   const headerRef = useRef<HTMLElement>(null);
   useHeaderHiding(headerRef);
@@ -50,7 +51,7 @@ export function Header({header, isLoggedIn, cart, publicStoreDomain}: HeaderProp
     >
       <div className="aira-head">
         <KeptNavLink className="aira-brand" to="/">
-          {shop.name}
+          {logo ? <Image data={logo} alt={shop.name} width="auto" height={64} loading="eager" /> : shop.name}
         </KeptNavLink>
         <form role="search" action={SEARCH_ENDPOINT} className="aira-search">
           <button aria-label={t('aira.search')}>
